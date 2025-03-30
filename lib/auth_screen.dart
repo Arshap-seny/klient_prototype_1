@@ -1,0 +1,178 @@
+import 'package:flutter/material.dart';
+import 'package:klient_prototype_1/api_service.dart';
+
+class AuthScreen extends StatefulWidget {
+  const AuthScreen({super.key});
+
+  @override
+  State<AuthScreen> createState() => _AuthScreenState();
+}
+
+class _AuthScreenState extends State<AuthScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final nameUserController = TextEditingController();
+  final passwordController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _loadData();
+  }
+
+  Future<void> _loadData() async {
+    final login = await storage.read(key: 'login');
+    print('$login');
+    if (await getWallets() && '$login' == '1') {
+      Navigator.pushNamed(context, '/HomeScreen');
+    } else {
+      storage.write(key: 'login', value: '0');
+    }
+  }
+
+  @override
+  void dispose() {
+    passwordController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: Container(
+          padding: EdgeInsets.only(left: 50, right: 50, top: 80, bottom: 180),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(70),
+            color: const Color.fromARGB(255, 205, 225, 241),
+          ),
+          margin: EdgeInsets.only(left: 50, right: 50, top: 50, bottom: 50),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                TextFormField(
+                  controller: nameUserController,
+                  decoration: const InputDecoration(
+                    filled: true,
+                    fillColor: Colors.white,
+                    border: OutlineInputBorder(),
+                    hintText: 'Введите логин',
+                  ),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Пожалуйста, введите текст.';
+                    }
+                    final RegExp regex = RegExp(r'^[a-zA-Z0-9]+$');
+                    if (!regex.hasMatch(value)) {
+                      return 'только английские буквы и цифры!';
+                    }
+                    if (value.length > 60) {
+                      return 'Текст не должен превышать 60 символов.';
+                    }
+                    return null;
+                  },
+                ),
+                TextFormField(
+                  controller: passwordController,
+                  decoration: const InputDecoration(
+                    filled: true,
+                    fillColor: Colors.white,
+                    border: OutlineInputBorder(),
+                    hintText: 'Введите пароль',
+                  ),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Пожалуйста, введите текст.';
+                    }
+                    final RegExp regex = RegExp(r'^[a-zA-Z0-9]+$');
+                    if (!regex.hasMatch(value)) {
+                      return 'только английские буквы и цифры!';
+                    }
+                    if (value.length > 60) {
+                      return 'Текст не должен превышать 60 символов.';
+                    }
+                    return null;
+                  },
+                ),
+                ElevatedButton(
+                  onPressed: () async {
+                    final isValid = _formKey.currentState!.validate();
+                    if (!isValid) return;
+
+                    final result = await authUser(
+                        nameUserController.text, passwordController.text);
+                    if (result) {
+                      Navigator.pushNamed(context, '/HomeScreen');
+                      showSnackBar(
+                        context,
+                        'добро пожаловать',
+                        Colors.lightGreenAccent, // Цвет фона
+                        Colors.black, // Цвет текста
+                      );
+                    } else {
+                      showSnackBar(
+                        context,
+                        'неверный логин или пароль',
+                        Colors.redAccent, // Цвет фона
+                        Colors.white, // Цвет текста
+                      );
+                    }
+                    _formKey.currentState!.save();
+                  },
+                  child: Text("войти"),
+                ),
+                ElevatedButton(
+                  onPressed: () async {
+                    final message = await registerUser(
+                        nameUserController.text, passwordController.text);
+                    showSnackBar(
+                      context,
+                      message,
+                      const Color.fromARGB(255, 224, 174, 23),
+                      Colors.white,
+                    );
+                    final result = await authUser(
+                        nameUserController.text, passwordController.text);
+                    if (result) {
+                      Navigator.pushNamed(context, '/HomeScreen');
+                      showSnackBar(
+                        context,
+                        'добро пожаловать',
+                        Colors.lightGreenAccent,
+                        Colors.black,
+                      );
+                    } else {
+                      showSnackBar(
+                        context,
+                        'ошибка авторизации',
+                        Colors.redAccent,
+                        Colors.white,
+                      );
+                    }
+                  },
+                  child: Text("создать"),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void showSnackBar(BuildContext context, String message, Color backgroundColor,
+      Color textColor) {
+    final snackBar = SnackBar(
+      content: Text(
+        message,
+        style: TextStyle(color: textColor), // Цвет текста
+      ),
+      backgroundColor: backgroundColor, // Цвет фона
+      duration: Duration(seconds: 2), // Время отображения
+    );
+
+    ScaffoldMessenger.of(context).showSnackBar(snackBar);
+  }
+}
