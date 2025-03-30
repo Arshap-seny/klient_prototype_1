@@ -1,3 +1,4 @@
+import 'package:klient_prototype_1/main.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -58,7 +59,7 @@ class WalletScreen extends StatefulWidget {
   State<WalletScreen> createState() => _WalletScreenState();
 }
 
-class _WalletScreenState extends State<WalletScreen> {
+class _WalletScreenState extends State<WalletScreen> with RouteAware {
   bool _isLoading = true; // Состояние загрузки
   List<forWidgetWalletBas> _exportWallets = [];
   List<ChartData> data = [];
@@ -69,11 +70,28 @@ class _WalletScreenState extends State<WalletScreen> {
     loadData();
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    routeObserver.subscribe(this, ModalRoute.of(context)!);
+  }
+
+  @override
+  void didPopNext() {
+    print('Я родился!');
+    loadData(); // Вызов функции для обновления данных
+  }
+
+
   Future<void> loadData() async {
-    //bool _isLoading = true;
-    // Имитация загрузки данных (замените на реальный вызов API)
-    _exportWallets = [];
-    data = [];
+    setState(() {
+      _isLoading = true;
+      _exportWallets = [];
+      data = [];
+    });
+
+    //задержка ---------------------------------------------------------------------------------------------------------------------------------------------
+    await Future.delayed(const Duration(milliseconds: 500));
 
     await getWallet(int.parse(widget.idWallet));
     setState(() {
@@ -127,72 +145,99 @@ class _WalletScreenState extends State<WalletScreen> {
       ),
       body: Stack(
         children: [
-          ListView(
-            children: [
-              Container(
-                margin:
-                    EdgeInsets.only(right: 15, left: 15, top: 10, bottom: 10),
-                decoration: BoxDecoration(
-                  color: Color.fromARGB(255, 255, 227, 211),
-                  borderRadius: BorderRadius.circular(25),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    IconButton(
-                      onPressed: () {},
-                      icon: Icon(
-                        Icons.delete,
-                        size: 40,
-                      ),
+          () {
+            if (_isLoading) {
+              return const Center(child: CircularProgressIndicator());
+            } else {
+              return ListView(
+                children: [
+                  Container(
+                    margin: EdgeInsets.only(
+                        right: 15, left: 15, top: 10, bottom: 10),
+                    decoration: BoxDecoration(
+                      color: Color.fromARGB(255, 255, 227, 211),
+                      borderRadius: BorderRadius.circular(25),
                     ),
-                    IconButton(
-                      onPressed: () {},
-                      icon: Icon(
-                        Icons.calculate,
-                        size: 40,
-                      ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: [
+                        IconButton(
+                          onPressed: () {
+                            showDialog(
+                              context: context,
+                              builder: (BuildContext context) => AlertDialog(
+                                title: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceAround,
+                                  children: [
+                                    Icon(
+                                      Icons.delete,
+                                      color: Colors.red,
+                                    ),
+                                    const Text('Удалить счет?'),
+                                  ],
+                                ),
+                                //content:
+                                actions: <Widget>[
+                                  TextButton(
+                                    onPressed: () {
+                                      Navigator.of(context).pop();
+                                    },
+                                    child: const Text('Отмена'),
+                                  ),
+                                  TextButton(
+                                    onPressed: () {
+                                      walletDelete(int.parse(widget.idWallet));
+                                      Navigator.of(context).pop();
+                                      Navigator.pop(context);
+                                    },
+                                    child: const Text('Да'),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                          icon: Icon(
+                            Icons.delete,
+                            size: 40,
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: () {},
+                          icon: Icon(
+                            Icons.calculate,
+                            size: 40,
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: () {},
+                          icon: Icon(
+                            Icons.add,
+                            size: 40,
+                          ),
+                        ),
+                      ],
                     ),
-                    IconButton(
-                      onPressed: () {},
-                      icon: Icon(
-                        Icons.add,
-                        size: 40,
-                      ),
+                  ),
+                  Container(
+                    margin: EdgeInsets.only(
+                        right: 15, left: 15, top: 10, bottom: 10),
+                    decoration: BoxDecoration(
+                      color: Color.fromARGB(255, 255, 227, 211),
+                      borderRadius: BorderRadius.circular(25),
                     ),
-                  ],
-                ),
-              ),
-
-              Container(
-                margin:
-                    EdgeInsets.only(right: 15, left: 15, top: 10, bottom: 10),
-                decoration: BoxDecoration(
-                  color: Color.fromARGB(255, 255, 227, 211),
-                  borderRadius: BorderRadius.circular(25),
-                ),
-                child: MyHomePage(data: data), // Передача данных
-              ),
-              // Заголовок 1
-              //ListTile(title: Text('Заголовок 1')),
-
-              // WalletBas
-              //..._exportWallets
-              //       .map((wallet) => walletBas(importDate: wallet))
-              //       .toList(),
-
-              for (var i = 0; i < _exportWallets.length; i++)
-                walletBas(
-                  importDate: _exportWallets[i],
-                  indexList: i,
-                ),
-
-              // Контейнер
-              Container(
-                height: 200, // Высота контейнера
-              ),
-            ],
-          ),
+                    child: MyHomePage(data: data), // Передача данных
+                  ),
+                  for (var i = 0; i < _exportWallets.length; i++)
+                    walletBas(
+                      importDate: _exportWallets[i],
+                      indexList: i,
+                      key: Key(_exportWallets[i].name),
+                    ),
+                ],
+              );
+            }
+          }(),
         ],
       ),
     );
@@ -270,7 +315,8 @@ List<ChartData> generateData(List<ChartData> data) {
 class walletBas extends StatefulWidget {
   final forWidgetWalletBas importDate; // Принимаем объект Wallet как параметр
   final int indexList;
-  const walletBas({super.key, required this.importDate, required this.indexList});
+  const walletBas(
+      {super.key, required this.importDate, required this.indexList});
 
   @override
   State<walletBas> createState() => _walletBasState();

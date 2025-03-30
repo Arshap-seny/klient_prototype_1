@@ -3,12 +3,12 @@ import 'package:http/io_client.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:crypto/crypto.dart';
+import 'package:klient_prototype_1/home_screen.dart';
 import 'package:klient_prototype_1/models.dart';
 
 List<Wallet>? globalWallets;
 List<percentageimport>? globalWallet;
 List<OutsidePercentage>? globalOutsidePercentages;
-
 
 var storage = FlutterSecureStorage();
 /*ключи хранилища
@@ -16,11 +16,14 @@ ssl_pinning_hash - hash
 jwt_token - jwt токен
 login - 1-вошел 0-невошел
 */
-void funcInit(){
+String serverIp = 'https://localhost:8443/';
+void funcInit() {
   //15:03:1E:96:F5:56:2B:ED:8B:C7:D2:20:29:6F:B1:05:CF:81:B6:56:1E:E8:AA:CE:11:69:84:9D:82:8B:1B:EF
-  storage.write(key: 'ssl_pinning_hash', value: '15:03:1E:96:F5:56:2B:ED:8B:C7:D2:20:29:6F:B1:05:CF:81:B6:56:1E:E8:AA:CE:11:69:84:9D:82:8B:1B:EF');
+  storage.write(
+      key: 'ssl_pinning_hash',
+      value:
+          '15:03:1E:96:F5:56:2B:ED:8B:C7:D2:20:29:6F:B1:05:CF:81:B6:56:1E:E8:AA:CE:11:69:84:9D:82:8B:1B:EF');
 }
-
 
 //создание безопасного клиента, который сравнивает хэши сертификатов
 Future<HttpClient> _createSecureHttpClient() async {
@@ -48,7 +51,7 @@ Future<HttpClient> _createSecureHttpClient() async {
 
 //запрос на авторизацию пользователя(получение токена для идентификации)
 Future<bool> authUser(String username, String password) async {
-  final url = Uri.parse('https://localhost:8443/users/authorization');
+  final url = Uri.parse('${serverIp}users/authorization');
   final httpClient = await _createSecureHttpClient();
   final client = IOClient(httpClient);
   //отправляем post запрос и получаем ответ
@@ -76,7 +79,7 @@ Future<bool> authUser(String username, String password) async {
 
 //запрос на создание пользователя
 Future<String> registerUser(String username, String password) async {
-  final url = Uri.parse('https://localhost:8443/users/create');
+  final url = Uri.parse('${serverIp}users/create');
   final httpClient = await _createSecureHttpClient();
   final client = IOClient(httpClient);
   final response = await client.post(
@@ -103,7 +106,7 @@ Future<bool> getWallets() async {
   globalWallets = [];
   globalOutsidePercentages = [];
 
-  final url = Uri.parse('https://localhost:8443/wallets');
+  final url = Uri.parse('${serverIp}wallets');
   final httpClient = await _createSecureHttpClient();
   final client = IOClient(httpClient);
   final jwtauth = await storage.read(key: 'jwt_token');
@@ -144,7 +147,7 @@ Future<bool> getWallets() async {
 
 Future<bool> getWallet(int idWallet) async {
   globalWallet = [];
-  final url = Uri.parse('https://localhost:8443/wallet');
+  final url = Uri.parse('${serverIp}wallet');
   final httpClient = await _createSecureHttpClient();
   final client = IOClient(httpClient);
   final jwtauth = await storage.read(key: 'jwt_token');
@@ -153,7 +156,9 @@ Future<bool> getWallet(int idWallet) async {
     headers: {
       'Authorization': '$jwtauth',
     },
-    body: jsonEncode({'idwallet': idWallet,}),
+    body: jsonEncode({
+      'idwallet': idWallet,
+    }),
   );
   if (response.statusCode != 200) {
     print('Ошибка при получении данных');
@@ -175,7 +180,7 @@ Future<bool> getWallet(int idWallet) async {
 }
 
 Future<int> walletCreate(String name, double size) async {
-  final url = Uri.parse('https://localhost:8443/wallet/create');
+  final url = Uri.parse('${serverIp}wallet/create');
   final httpClient = await _createSecureHttpClient();
   final client = IOClient(httpClient);
   final jwtauth = await storage.read(key: 'jwt_token');
@@ -196,4 +201,19 @@ Future<int> walletCreate(String name, double size) async {
     print('ошибка: $err');
     return -1;
   }
+}
+
+Future<void> walletDelete(int walletId) async {
+  final url = Uri.parse('${serverIp}wallet');
+  final httpClient = await _createSecureHttpClient();
+  final client = IOClient(httpClient);
+  final jwtauth = await storage.read(key: 'jwt_token');
+  await client.delete(
+    url,
+    headers: {
+      'Authorization': '$jwtauth',
+    },
+    body: jsonEncode({'idwallet': walletId}),
+  );
+  //await HomeScreenKey.currentState?.loadData();
 }

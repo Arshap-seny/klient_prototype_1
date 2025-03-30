@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:klient_prototype_1/api_service.dart';
+import 'package:klient_prototype_1/main.dart';
 import 'package:klient_prototype_1/models.dart';
 import 'package:klient_prototype_1/wallet_screen.dart';
 
-
-
+final HomeScreenKey = GlobalKey<_HomeScreenState>();
 DateTime _lastCallTime = DateTime.now();
 
 class HomeScreen extends StatefulWidget {
@@ -15,7 +15,7 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with RouteAware {
   bool _isLoading = true; // Состояние загрузки
   List<forWidgetWalletBas> _exportWallets = [];
   List<forWidgetWalletBas> _exportGlobalOutsidePercentages = [];
@@ -26,11 +26,27 @@ class _HomeScreenState extends State<HomeScreen> {
     loadData();
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    routeObserver.subscribe(this, ModalRoute.of(context)!);
+  }
+
+  @override
+  void didPopNext() {
+    print('Вызов произошел!');
+    loadData(); // Вызов функции для обновления данных
+  }
+
   Future<void> loadData() async {
-    //bool _isLoading = true;
-    // Имитация загрузки данных (замените на реальный вызов API)
-    _exportWallets = [];
-    _exportGlobalOutsidePercentages = [];
+    setState(() {
+      _isLoading = true; // Установить в true до начала загрузки
+      _exportWallets = [];
+      _exportGlobalOutsidePercentages = [];
+    });
+
+    //задержка ---------------------------------------------------------------------------------------------------------------------------------------------
+    await Future.delayed(const Duration(milliseconds: 500));
 
     await getWallets();
     setState(() {
@@ -68,13 +84,13 @@ class _HomeScreenState extends State<HomeScreen> {
           );
         }
       }
-
       _isLoading = false; // Завершаем загрузку
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    //loadData();
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
@@ -111,8 +127,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 title: Text("Выйти"),
                 onTap: () {
                   storage.write(key: 'login', value: '0');
-                  //обрабатываем нажатие на данный элемент
-                  //закрываем панель
                   Navigator.pop(context);
                   Navigator.pushNamed(context, '/AuthScreen');
                 },
@@ -137,8 +151,6 @@ class _HomeScreenState extends State<HomeScreen> {
             } else {
               return ListView(
                 children: [
-                  // Заголовок 1
-                  //ListTile(title: Text('Заголовок 1')),
                   Center(
                     child: Container(
                       margin: const EdgeInsets.only(
@@ -147,45 +159,43 @@ class _HomeScreenState extends State<HomeScreen> {
                         children: [
                           Expanded(
                             child: Container(
-                              height: 1, // Высота линии
-                              color: Colors.black, // Цвет линии
+                              height: 1,
+                              color: Colors.black,
                             ),
                           ),
-                          const SizedBox(width: 8), // Отступ слева от текста
+                          const SizedBox(width: 8),
                           const Text(
                             'мои счета',
                             style: TextStyle(
                                 fontSize: 16,
                                 color: Color.fromARGB(255, 62, 89, 92),
                                 fontWeight: FontWeight.w500),
-                          ), // Текст по середине
-                          const SizedBox(width: 8), // Отступ справа от текста
+                          ),
+                          const SizedBox(width: 8),
                           Expanded(
                             child: Container(
-                              height: 1, // Высота линии
-                              color: Colors.black, // Цвет линии
+                              height: 1,
+                              color: Colors.black,
                             ),
                           ),
                         ],
                       ),
                     ),
                   ),
-                  // WalletBas
-                  ..._exportWallets
-                      .map((wallet) => walletBas(importDate: wallet))
-                      ,
-
-                  // Заголовок 2
-                  //ListTile(title: Text('Заголовок 2')),
-
-                  // WalletBas
-                  ..._exportGlobalOutsidePercentages
-                      .map((percentage) => walletBas(importDate: percentage))
-                      ,
-
-                  // Контейнер
+                  for (var i = 0; i < _exportWallets.length; i++)
+                    walletBas(
+                      importDate: _exportWallets[i],
+                      key: Key(_exportWallets[i].name),
+                    ),
+                  for (var i = 0;
+                      i < _exportGlobalOutsidePercentages.length;
+                      i++)
+                    walletBas(
+                      importDate: _exportGlobalOutsidePercentages[i],
+                      key: Key(_exportGlobalOutsidePercentages[i].name),
+                    ),
                   Container(
-                    height: 200, // Высота контейнера
+                    height: 200,
                   ),
                 ],
               );
@@ -196,7 +206,6 @@ class _HomeScreenState extends State<HomeScreen> {
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           Navigator.pushNamed(context, '/AddWalletScreen');
-          //Navigator.pop(context);
         },
         backgroundColor: Color.fromARGB(255, 151, 154, 219),
         child: Icon(
@@ -309,17 +318,16 @@ class _walletBasState extends State<walletBas> {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () {
-        //changeProfitMod();
-        Navigator.push(
+      onTap: () async {
+        await Navigator.push(
           context,
           MaterialPageRoute(
               builder: (context) =>
                   WalletScreen(idWallet: widget.importDate.name)),
         );
-
-        //WalletScreen(idWallet: );
-        print("карточка клац");
+        //WidgetsBinding.instance.addPostFrameCallback((_) {
+        //  HomeScreenKey.currentState?.loadData();
+        //});
       },
       child: Container(
         margin: const EdgeInsets.only(left: 15, right: 15, top: 10, bottom: 10),
