@@ -60,9 +60,12 @@ class WalletScreen extends StatefulWidget {
 }
 
 class _WalletScreenState extends State<WalletScreen> with RouteAware {
+  final _formKey = GlobalKey<FormState>();
+  final _controller = TextEditingController();
   bool _isLoading = true; // Состояние загрузки
   List<forWidgetWalletBas> _exportWallets = [];
   List<ChartData> data = [];
+  bool _isChecked = false;
 
   @override
   void initState() {
@@ -81,6 +84,76 @@ class _WalletScreenState extends State<WalletScreen> with RouteAware {
     print('Я родился!');
     loadData(); // Вызов функции для обновления данных
   }
+
+  void _showDialogRec() {
+  showDialog(
+    context: context,
+    builder: (context) {
+      return StatefulBuilder(
+        builder: (dialogContext, dialogSetState) {
+          return AlertDialog(
+            title: Text('Введите размер счета'),
+            content: Container(
+              height: 100,
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      Checkbox(
+                        value: _isChecked,
+                        onChanged: (value) {
+                          dialogSetState(() {
+                            _isChecked = value ?? false;
+                          });
+                        },
+                      ),
+                      Text('Ввести текущий размер'),
+                    ],
+                  ),
+                  Form(
+                    key: _formKey,
+                    child: TextFormField(
+                      controller: _controller,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'заполните поле';
+                        }
+                        return null;
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
+                child: Text('Отмена'),
+              ),
+              TextButton(
+                onPressed: () {
+                  if (_formKey.currentState!.validate() && _isChecked) {
+                    // Данные валидны и чекбокс выбран
+                    print(_controller.text);
+                    print('Согласен с условиями: $_isChecked');
+                    Navigator.of(context).pop();
+                  } else if (!_isChecked) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Необходимо согласиться с условиями')),
+                    );
+                  }
+                },
+                child: Text('ОК'),
+              ),
+            ],
+          );
+        },
+      );
+    },
+  );
+}
 
 
   Future<void> loadData() async {
@@ -203,7 +276,9 @@ class _WalletScreenState extends State<WalletScreen> with RouteAware {
                           ),
                         ),
                         IconButton(
-                          onPressed: () {},
+                          onPressed: () {
+                            _showDialogRec();
+                          },
                           icon: Icon(
                             Icons.calculate,
                             size: 40,
