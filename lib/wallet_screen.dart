@@ -66,6 +66,7 @@ class _WalletScreenState extends State<WalletScreen> with RouteAware {
   List<forWidgetWalletBas> _exportWallets = [];
   List<ChartData> data = [];
   bool _isChecked = false;
+  forWidgetWalletBas? _exportWalletKonkretik;
 
   @override
   void initState() {
@@ -86,75 +87,81 @@ class _WalletScreenState extends State<WalletScreen> with RouteAware {
   }
 
   void _showDialogRec() {
-  showDialog(
-    context: context,
-    builder: (context) {
-      return StatefulBuilder(
-        builder: (dialogContext, dialogSetState) {
-          return AlertDialog(
-            title: Text('Введите размер счета'),
-            content: Container(
-              height: 100,
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      Checkbox(
-                        value: _isChecked,
-                        onChanged: (value) {
-                          dialogSetState(() {
-                            _isChecked = value ?? false;
-                          });
+    showDialog(
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (dialogContext, dialogSetState) {
+            return AlertDialog(
+              title: Text('Введите размер счета'),
+              content: Container(
+                height: 100,
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Checkbox(
+                          value: _isChecked,
+                          onChanged: (value) {
+                            dialogSetState(() {
+                              _isChecked = value ?? false;
+                              if (_isChecked == true) {
+                                _controller.text =
+                                    _exportWalletKonkretik!.balanse.toString();
+                              }
+                            });
+                          },
+                        ),
+                        Text('Ввести текущий размер'),
+                      ],
+                    ),
+                    Form(
+                      key: _formKey,
+                      child: TextFormField(
+                        controller: _controller,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'заполните поле';
+                          }
+                          final RegExp regex = RegExp(r'^\d+(?:\.\d+)?$');
+                          if (!regex.hasMatch(value)) {
+                            return 'только цифры и дробная точка!';
+                          }
+                          if (value.length > 60) {
+                            return 'Текст не должен превышать 60 символов.';
+                          }
+                          return null;
                         },
                       ),
-                      Text('Ввести текущий размер'),
-                    ],
-                  ),
-                  Form(
-                    key: _formKey,
-                    child: TextFormField(
-                      controller: _controller,
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'заполните поле';
-                        }
-                        return null;
-                      },
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () {
-                  Navigator.of(context).pop();
-                },
-                child: Text('Отмена'),
-              ),
-              TextButton(
-                onPressed: () {
-                  if (_formKey.currentState!.validate() && _isChecked) {
-                    // Данные валидны и чекбокс выбран
-                    print(_controller.text);
-                    print('Согласен с условиями: $_isChecked');
+              actions: [
+                TextButton(
+                  onPressed: () {
                     Navigator.of(context).pop();
-                  } else if (!_isChecked) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Необходимо согласиться с условиями')),
-                    );
-                  }
-                },
-                child: Text('ОК'),
-              ),
-            ],
-          );
-        },
-      );
-    },
-  );
-}
-
+                  },
+                  child: Text('Отмена'),
+                ),
+                TextButton(
+                  onPressed: () {
+                    if (_formKey.currentState!.validate()) {
+                      // Данные валидны и чекбокс выбран
+                      walletRecalculation(int.parse(widget.idWallet),
+                          double.parse(_controller.text));
+                      Navigator.of(context).pop();
+                    }
+                  },
+                  child: Text('ОК'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
 
   Future<void> loadData() async {
     setState(() {
@@ -186,6 +193,18 @@ class _WalletScreenState extends State<WalletScreen> with RouteAware {
           data.add(
               ChartData(label: zn.percentageName, value: zn.sizePercentageRub));
         }
+      }
+      if (walletKonkretik != null) {
+        _exportWalletKonkretik = forWidgetWalletBas(
+            name: walletKonkretik!.id.toString(),
+            percentageName: '',
+            balanse: walletKonkretik!.size,
+            profitMonthRub: walletKonkretik!.profitMonthRub,
+            profitMonthPerc: walletKonkretik!.profitMonthPerc,
+            profitYearRub: walletKonkretik!.profitYearRub,
+            profitYearPerc: walletKonkretik!.profitYearPerc,
+            profitAllTimeRub: walletKonkretik!.profitAllTimeRub,
+            profitAllTimePerc: walletKonkretik!.profitAllTimePerc);
       }
 
       _isLoading = false; // Завершаем загрузку
@@ -226,7 +245,7 @@ class _WalletScreenState extends State<WalletScreen> with RouteAware {
                 children: [
                   Container(
                     margin: EdgeInsets.only(
-                        right: 15, left: 15, top: 10, bottom: 10),
+                        right: 15, left: 15, top: 10, bottom: 6),
                     decoration: BoxDecoration(
                       color: Color.fromARGB(255, 255, 227, 211),
                       borderRadius: BorderRadius.circular(25),
@@ -294,9 +313,14 @@ class _WalletScreenState extends State<WalletScreen> with RouteAware {
                       ],
                     ),
                   ),
+                  walletBasKonkretik(
+                    importDate: _exportWalletKonkretik!,
+                    indexList: 0,
+                    key: Key(walletKonkretik.toString()),
+                  ),
                   Container(
-                    margin: EdgeInsets.only(
-                        right: 15, left: 15, top: 10, bottom: 10),
+                    margin:
+                        EdgeInsets.only(right: 15, left: 15, top: 6, bottom: 6),
                     decoration: BoxDecoration(
                       color: Color.fromARGB(255, 255, 227, 211),
                       borderRadius: BorderRadius.circular(25),
@@ -492,7 +516,7 @@ class _walletBasState extends State<walletBas> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(left: 15, right: 15, top: 10, bottom: 10),
+      margin: const EdgeInsets.only(left: 15, right: 15, top: 6, bottom: 6),
       padding: const EdgeInsets.only(left: 15, top: 5, bottom: 9, right: 15),
       height: 120,
       decoration: BoxDecoration(
@@ -559,6 +583,138 @@ class _walletBasState extends State<walletBas> {
   }
 }
 
+class walletBasKonkretik extends StatefulWidget {
+  final forWidgetWalletBas importDate;
+  final int indexList;
+  const walletBasKonkretik(
+      {super.key, required this.importDate, required this.indexList});
+
+  @override
+  State<walletBasKonkretik> createState() => _walletBasKonkretikState();
+}
+
+class _walletBasKonkretikState extends State<walletBasKonkretik> {
+  int _profitMode = 1;
+  String _textBalanse = "nil";
+  String _textPribl = "nil";
+  Color _colorRedPribl = const Color.fromARGB(255, 163, 58, 56);
+  String _textPercentage = "";
+
+  @override
+  void initState() {
+    super.initState();
+    _updateWalletData(); // Инициализируем данные кошелька при создании виджета
+  }
+
+  void _updateWalletData() {
+    _textBalanse = NumberFormat.currency(
+      locale: 'ru_RU',
+      symbol: '₽',
+      decimalDigits: 2,
+    ).format(widget.importDate.balanse);
+    print(widget.importDate.balanse);
+
+    NumberFormat percentFormat = NumberFormat.percentPattern('ru_RU');
+    String formatPAR = NumberFormat.currency(
+      locale: 'ru_RU',
+      symbol: '₽',
+      decimalDigits: 2,
+    ).format(widget.importDate.profitAllTimeRub);
+    String formatPAP =
+        percentFormat.format(widget.importDate.profitAllTimePerc / 100);
+    _textPribl = '$formatPAR | $formatPAP за все время';
+
+    _textPercentage = widget.importDate.percentageName;
+
+    // Обработчик цвета
+    if (widget.importDate.profitAllTimeRub < 0) {
+      _colorRedPribl = Color.fromARGB(255, 163, 58, 56);
+    } else {
+      _colorRedPribl = Color.fromARGB(255, 0, 148, 43);
+    }
+  }
+
+  void changeProfitMod() {
+    _profitMode++;
+    if (_profitMode > 3) {
+      _profitMode = 1;
+    }
+
+    NumberFormat percentFormat = NumberFormat.percentPattern('ru_RU');
+    setState(() {
+      if (_profitMode == 1) {
+        String formatPMR = NumberFormat.currency(
+          locale: 'ru_RU',
+          symbol: '₽',
+          decimalDigits: 2,
+        ).format(widget.importDate.profitMonthRub);
+        String formatPMP =
+            percentFormat.format(widget.importDate.profitMonthPerc / 100);
+        _textPribl = '$formatPMR | $formatPMP за месяц';
+      }
+      if (_profitMode == 2) {
+        String formatPYR = NumberFormat.currency(
+          locale: 'ru_RU',
+          symbol: '₽',
+          decimalDigits: 2,
+        ).format(widget.importDate.profitYearRub);
+        String formatPYP =
+            percentFormat.format(widget.importDate.profitYearPerc / 100);
+        _textPribl = '$formatPYR | $formatPYP за год';
+      }
+      if (_profitMode == 3) {
+        String formatPAR = NumberFormat.currency(
+          locale: 'ru_RU',
+          symbol: '₽',
+          decimalDigits: 2,
+        ).format(widget.importDate.profitAllTimeRub);
+        String formatPAP =
+            percentFormat.format(widget.importDate.profitAllTimePerc / 100);
+        _textPribl = '$formatPAR | $formatPAP за все время';
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(left: 15, right: 15, top: 6, bottom: 6),
+      padding: const EdgeInsets.only(left: 15, top: 6, bottom: 6, right: 15),
+      decoration: BoxDecoration(
+        color: Color.fromARGB(255, 245, 228, 202),
+        borderRadius: BorderRadius.circular(25),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          Text(
+            _textBalanse,
+            style: TextStyle(
+              fontSize: 35,
+              fontWeight: FontWeight.w500,
+              color: Color.fromARGB(255, 89, 89, 89),
+            ),
+          ),
+          GestureDetector(
+            onTap: () {
+              changeProfitMod();
+              print("прибыль клац");
+            },
+            child: Text(
+              _textPribl,
+              style: TextStyle(
+                  fontSize: 16,
+                  color: _colorRedPribl,
+                  fontWeight: FontWeight.w500),
+            ),
+          )
+        ],
+      ),
+    );
+  }
+}
+
 // Функция для выбора цвета текста в зависимости от фона
 Color chooseTextColor(Color backgroundColor, String colorOsnova) {
   // Определите свои цвета для текста
@@ -579,5 +735,5 @@ Color chooseTextColor(Color backgroundColor, String colorOsnova) {
 
   // Выберите цвет текста на основе яркости фона
   // Если фон светлый (больше 0.5), используйте darkTextColor, иначе lightTextColor
-  return brightness > 0.4 ? darkTextColor : lightTextColor;
+  return brightness > 0.2 ? darkTextColor : lightTextColor;
 }

@@ -3,12 +3,12 @@ import 'package:http/io_client.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:crypto/crypto.dart';
-import 'package:klient_prototype_1/home_screen.dart';
 import 'package:klient_prototype_1/models.dart';
 
 List<Wallet>? globalWallets;
 List<percentageimport>? globalWallet;
 List<OutsidePercentage>? globalOutsidePercentages;
+Wallet? walletKonkretik;
 
 var storage = FlutterSecureStorage();
 /*ключи хранилища
@@ -174,9 +174,12 @@ Future<bool> getWallet(int idWallet) async {
   } else {
     globalWallet = [];
   }
+  if (jsonData != null && jsonData['wallet'] != null) {
+    walletKonkretik = Wallet.fromJson(jsonData['wallet']);
+  }
+
   print('данные получены');
   return true;
-  //walletBasKey.currentState?.//и метод который хотим вызвать
 }
 
 Future<int> walletCreate(String name, double size) async {
@@ -200,6 +203,27 @@ Future<int> walletCreate(String name, double size) async {
     final err = response.body;
     print('ошибка: $err');
     return -1;
+  }
+}
+
+Future<void> walletRecalculation(int id, double size) async {
+  final url = Uri.parse('${serverIp}wallet/recalculation');
+  final httpClient = await _createSecureHttpClient();
+  final client = IOClient(httpClient);
+  final jwtauth = await storage.read(key: 'jwt_token');
+  final response = await client.put(
+    url,
+    headers: {
+      'Authorization': '$jwtauth',
+    },
+    body: jsonEncode({'idwallet': id, 'newsizewalletrub': size}),
+  );
+
+  if (response.statusCode == 200) {
+    print('пересчет осуществлен');
+  } else {
+    final err = response.body;
+    print('ошибка: $err');
   }
 }
 
