@@ -241,3 +241,29 @@ Future<void> walletDelete(int walletId) async {
   );
   //await HomeScreenKey.currentState?.loadData();
 }
+
+Future<void> PercentageCreate(int idWallet, String namePercentage,
+    double sizeRub, double newSizeWalletRub) async {
+  final url = Uri.parse('${serverIp}wallet/percentage/create');
+  final httpClient = await _createSecureHttpClient();
+  final client = IOClient(httpClient);
+  final jwtauth = await storage.read(key: 'jwt_token');
+  final response = await client.post(
+    url,
+    headers: {
+      'Authorization': '$jwtauth',
+    },
+    body: jsonEncode({
+      'idwallet': idWallet,
+      'namepercentage': namePercentage,
+      'sizerub': sizeRub,
+      'newsizewalletrub': newSizeWalletRub
+    }),
+  );
+  if (response.statusCode == 200) {
+    print('доля создана успешно');
+  } else {
+    final err = response.body;
+    print('ошибка создания: $err');
+  }
+}

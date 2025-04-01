@@ -1,3 +1,4 @@
+import 'package:klient_prototype_1/add_percentage_screen.dart';
 import 'package:klient_prototype_1/main.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
 import 'package:flutter/material.dart';
@@ -304,7 +305,17 @@ class _WalletScreenState extends State<WalletScreen> with RouteAware {
                           ),
                         ),
                         IconButton(
-                          onPressed: () {},
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (context) => AddPercentageScreen(
+                                        walletSize:
+                                            _exportWalletKonkretik!.balanse,
+                                        idWallet: int.parse(widget.idWallet),
+                                      )),
+                            );
+                          },
                           icon: Icon(
                             Icons.add,
                             size: 40,
@@ -328,7 +339,7 @@ class _WalletScreenState extends State<WalletScreen> with RouteAware {
                     child: MyHomePage(data: data), // Передача данных
                   ),
                   for (var i = 0; i < _exportWallets.length; i++)
-                    walletBas(
+                    PercentageBas(
                       importDate: _exportWallets[i],
                       indexList: i,
                       key: Key(_exportWallets[i].name),
@@ -411,18 +422,19 @@ List<ChartData> generateData(List<ChartData> data) {
   });
 }
 
-class walletBas extends StatefulWidget {
+class PercentageBas extends StatefulWidget {
   final forWidgetWalletBas importDate; // Принимаем объект Wallet как параметр
   final int indexList;
-  const walletBas(
+  const PercentageBas(
       {super.key, required this.importDate, required this.indexList});
 
   @override
-  State<walletBas> createState() => _walletBasState();
+  State<PercentageBas> createState() => _PercentageBasState();
 }
 
-class _walletBasState extends State<walletBas> {
+class _PercentageBasState extends State<PercentageBas> {
   int _profitMode = 1;
+  int _sizeBox = 120;
 
   final String _textProfitMonth = "nil";
   final String _textProfitYear = "nil";
@@ -681,7 +693,7 @@ class _walletBasKonkretikState extends State<walletBasKonkretik> {
       margin: const EdgeInsets.only(left: 15, right: 15, top: 6, bottom: 6),
       padding: const EdgeInsets.only(left: 15, top: 6, bottom: 6, right: 15),
       decoration: BoxDecoration(
-        color: Color.fromARGB(255, 245, 228, 202),
+        color: Color.fromARGB(255, 213, 237, 245),
         borderRadius: BorderRadius.circular(25),
       ),
       child: Column(
