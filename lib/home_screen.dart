@@ -5,7 +5,6 @@ import 'package:klient_prototype_1/main.dart';
 import 'package:klient_prototype_1/models.dart';
 import 'package:klient_prototype_1/wallet_screen.dart';
 
-final HomeScreenKey = GlobalKey<_HomeScreenState>();
 DateTime _lastCallTime = DateTime.now();
 
 class HomeScreen extends StatefulWidget {
@@ -44,9 +43,6 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
       _exportWallets = [];
       _exportGlobalOutsidePercentages = [];
     });
-
-    //задержка ---------------------------------------------------------------------------------------------------------------------------------------------
-    await Future.delayed(const Duration(milliseconds: 500));
 
     await getWallets();
     setState(() {

@@ -239,7 +239,45 @@ Future<void> walletDelete(int walletId) async {
     },
     body: jsonEncode({'idwallet': walletId}),
   );
-  //await HomeScreenKey.currentState?.loadData();
+}
+
+Future<void> PrecentageDelete(
+    int walletId, String name, double newsizewalletrub) async {
+  final url = Uri.parse('${serverIp}wallet/percentage');
+  final httpClient = await _createSecureHttpClient();
+  final client = IOClient(httpClient);
+  final jwtauth = await storage.read(key: 'jwt_token');
+  await client.delete(
+    url,
+    headers: {
+      'Authorization': '$jwtauth',
+    },
+    body: jsonEncode({
+      'idwallet': walletId,
+      'namepercentage': name,
+      'newsizewalletrub': newsizewalletrub
+    }),
+  );
+}
+
+Future<void> PrecentageChange(
+    int walletId, String name, double newsizewalletrub, double change) async {
+  final url = Uri.parse('${serverIp}wallet/percentage/change');
+  final httpClient = await _createSecureHttpClient();
+  final client = IOClient(httpClient);
+  final jwtauth = await storage.read(key: 'jwt_token');
+  await client.put(
+    url,
+    headers: {
+      'Authorization': '$jwtauth',
+    },
+    body: jsonEncode({
+      'idwallet': walletId,
+      'namepercentage': name,
+      'changepercentagerub': change,
+      'newsizewalletrub': newsizewalletrub
+    }),
+  );
 }
 
 Future<void> PercentageCreate(int idWallet, String namePercentage,

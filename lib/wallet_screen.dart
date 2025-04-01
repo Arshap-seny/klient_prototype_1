@@ -61,6 +61,7 @@ class WalletScreen extends StatefulWidget {
 }
 
 class _WalletScreenState extends State<WalletScreen> with RouteAware {
+  int _expandedIndex = -1;
   final _formKey = GlobalKey<FormState>();
   final _controller = TextEditingController();
   bool _isLoading = true; // Состояние загрузки
@@ -95,7 +96,7 @@ class _WalletScreenState extends State<WalletScreen> with RouteAware {
           builder: (dialogContext, dialogSetState) {
             return AlertDialog(
               title: Text('Введите размер счета'),
-              content: Container(
+              content: SizedBox(
                 height: 100,
                 child: Column(
                   children: [
@@ -170,9 +171,6 @@ class _WalletScreenState extends State<WalletScreen> with RouteAware {
       _exportWallets = [];
       data = [];
     });
-
-    //задержка ---------------------------------------------------------------------------------------------------------------------------------------------
-    await Future.delayed(const Duration(milliseconds: 500));
 
     await getWallet(int.parse(widget.idWallet));
     setState(() {
@@ -340,6 +338,17 @@ class _WalletScreenState extends State<WalletScreen> with RouteAware {
                   ),
                   for (var i = 0; i < _exportWallets.length; i++)
                     PercentageBas(
+                      idWallet: int.parse(widget.idWallet),
+                      walletSize: _exportWalletKonkretik!.balanse,
+                      index: i,
+                      isExpanded: _expandedIndex == i,
+                      onTap: () {
+                        setState(() {
+                          // Обновляем индекс расширенного контейнера
+                          print('что-то происходит');
+                          _expandedIndex = _expandedIndex == i ? -1 : i;
+                        });
+                      },
                       importDate: _exportWallets[i],
                       indexList: i,
                       key: Key(_exportWallets[i].name),
@@ -423,22 +432,34 @@ List<ChartData> generateData(List<ChartData> data) {
 }
 
 class PercentageBas extends StatefulWidget {
+  final int idWallet;
   final forWidgetWalletBas importDate; // Принимаем объект Wallet как параметр
+  final double walletSize;
+  final int index;
+  final bool isExpanded;
+  final VoidCallback onTap;
   final int indexList;
-  const PercentageBas(
-      {super.key, required this.importDate, required this.indexList});
+  const PercentageBas({
+    required this.idWallet,
+    required this.walletSize,
+    super.key,
+    required this.importDate,
+    required this.indexList,
+    required this.index,
+    required this.isExpanded,
+    required this.onTap,
+  });
 
   @override
   State<PercentageBas> createState() => _PercentageBasState();
 }
 
 class _PercentageBasState extends State<PercentageBas> {
+  final _formKey = GlobalKey<FormState>();
+  final _formKey2 = GlobalKey<FormState>();
   int _profitMode = 1;
-  int _sizeBox = 120;
-
-  final String _textProfitMonth = "nil";
-  final String _textProfitYear = "nil";
-  final String _textProfitAllTime = "nil";
+  final _controller = TextEditingController();
+  final _controllerPercentageChange = TextEditingController();
 
   String _textNumberWallet = "nil";
   String _textBalanse = "nil";
@@ -450,6 +471,165 @@ class _PercentageBasState extends State<PercentageBas> {
   void initState() {
     super.initState();
     _updateWalletData(); // Инициализируем данные кошелька при создании виджета
+  }
+
+  void _showDialogdelete() {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (dialogContext, dialogSetState) {
+            return AlertDialog(
+              title: Text('Введите размер счета'),
+              content: SizedBox(
+                height: 100,
+                child: Column(
+                  children: [
+                    ElevatedButton(
+                      onPressed: () {
+                        _controller.text = widget.walletSize.toString();
+                      },
+                      child: Text('Ввести текущий размер'),
+                    ),
+                    Form(
+                      key: _formKey,
+                      child: TextFormField(
+                        controller: _controller,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'заполните поле';
+                          }
+                          final RegExp regex = RegExp(r'^\d+(?:\.\d+)?$');
+                          if (!regex.hasMatch(value)) {
+                            return 'только цифры и дробная точка!';
+                          }
+                          if (value.length > 60) {
+                            return 'Текст не должен превышать 60 символов.';
+                          }
+                          return null;
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                  child: Text('Отмена'),
+                ),
+                TextButton(
+                  onPressed: () {
+                    if (_formKey.currentState!.validate()) {
+                      PrecentageDelete(widget.idWallet, widget.importDate.name,
+                          double.parse(_controller.text));
+                      Navigator.of(context).pop();
+                    }
+                  },
+                  child: Text('ОК'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _showDialogPercentageChange() {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (dialogContext, dialogSetState) {
+            return AlertDialog(
+              title: Text('изменить размер (руб)'),
+              content: SizedBox(
+                height: 230,
+                child: Column(
+                  children: [
+                    Text('На сколько рублей изменить?'),
+                    Form(
+                      //-----------------------------------------------------------------------------------------
+                      key: _formKey2,
+                      child: TextFormField(
+                        controller: _controllerPercentageChange,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'заполните поле';
+                          }
+                          final RegExp regex = RegExp(r'^[+-]?\d+(?:\.\d+)?$');
+                          if (!regex.hasMatch(value)) {
+                            return 'только цифры и дробная точка!';
+                          }
+                          if (value.length > 60) {
+                            return '60 символов максимум';
+                          }
+                          return null;
+                        },
+                      ),
+                    ),
+                    SizedBox(
+                      height: 30,
+                    ),
+                    ElevatedButton(
+                      onPressed: () {
+                        _controller.text = widget.walletSize.toString();
+                      },
+                      child: Text('Ввести текущий размер'),
+                    ),
+                    Form(
+                      key: _formKey,
+                      child: TextFormField(
+                        controller: _controller,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'заполните поле';
+                          }
+                          final RegExp regex = RegExp(r'^\d+(?:\.\d+)?$');
+                          if (!regex.hasMatch(value)) {
+                            return 'только цифры и дробная точка!';
+                          }
+                          if (value.length > 60) {
+                            return 'Текст не должен превышать 60 символов.';
+                          }
+                          return null;
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                  child: Text('Отмена'),
+                ),
+                TextButton(
+                  onPressed: () {
+                    if (_formKey.currentState!.validate() &&
+                        _formKey2.currentState!.validate()) {
+                      PrecentageChange(
+                          widget.idWallet,
+                          widget.importDate.name,
+                          double.parse(_controller.text),
+                          double.parse(_controllerPercentageChange.text));
+                      //--------------------------------------------------------------
+                      Navigator.of(context).pop();
+                    }
+                  },
+                  child: Text('ОК'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
   }
 
   void _updateWalletData() {
@@ -527,69 +707,126 @@ class _PercentageBasState extends State<PercentageBas> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(left: 15, right: 15, top: 6, bottom: 6),
-      padding: const EdgeInsets.only(left: 15, top: 5, bottom: 9, right: 15),
-      height: 120,
-      decoration: BoxDecoration(
-        color: ColorsPercentage[widget.indexList % ColorsPercentage.length],
-        borderRadius: BorderRadius.circular(25),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                _textNumberWallet,
-                style: TextStyle(
-                  fontSize: 19,
-                  fontWeight: FontWeight.w500,
-                  color: chooseTextColor(
-                      ColorsPercentage[
-                          widget.indexList % ColorsPercentage.length],
-                      'wb'),
+    return GestureDetector(
+      onTap: widget.onTap,
+      child: Container(
+        margin: const EdgeInsets.only(left: 15, right: 15, top: 6, bottom: 6),
+        padding: const EdgeInsets.only(left: 15, top: 5, bottom: 14, right: 15),
+        height: widget.isExpanded ? 170 : 120,
+        decoration: BoxDecoration(
+          color: ColorsPercentage[widget.indexList % ColorsPercentage.length],
+          borderRadius: BorderRadius.circular(25),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      _textNumberWallet,
+                      style: TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w500,
+                        color: chooseTextColor(
+                            ColorsPercentage[
+                                widget.indexList % ColorsPercentage.length],
+                            'wb'),
+                      ),
+                    ),
+                    Text(
+                      _textPercentage,
+                      style: TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w500,
+                        color: chooseTextColor(
+                            ColorsPercentage[
+                                widget.indexList % ColorsPercentage.length],
+                            'wb'),
+                      ),
+                    ),
+                  ],
+                ),
+                Text(
+                  _textBalanse,
+                  style: TextStyle(
+                    fontSize: 35,
+                    fontWeight: FontWeight.w500,
+                    color: chooseTextColor(
+                        ColorsPercentage[
+                            widget.indexList % ColorsPercentage.length],
+                        'wb'),
+                  ),
+                ),
+                GestureDetector(
+                  onTap: () {
+                    changeProfitMod();
+                    print("прибыль клац");
+                  },
+                  child: Text(
+                    _textPribl,
+                    style: TextStyle(
+                        fontSize: 16,
+                        color: _colorRedPribl,
+                        fontWeight: FontWeight.w500),
+                  ),
+                ),
+              ],
+            ),
+            if (widget.isExpanded)
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(25),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    IconButton(
+                      onPressed: () {
+                        _showDialogdelete();
+                      },
+                      icon: Icon(
+                        Icons.delete,
+                        color: Colors.red,
+                        size: 23,
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () {
+                        // Код, выполняемый при нажатии
+                        _showDialogPercentageChange();
+                      },
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.edit,
+                            color: Colors.blue,
+                            size: 20,
+                          ),
+                          SizedBox(width: 8),
+                          Text(
+                            textAlign: TextAlign.center,
+                            'изменить',
+                            style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.blue),
+                          )
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              Text(
-                _textPercentage,
-                style: TextStyle(
-                  fontSize: 19,
-                  fontWeight: FontWeight.w500,
-                  color: chooseTextColor(
-                      ColorsPercentage[
-                          widget.indexList % ColorsPercentage.length],
-                      'wb'),
-                ),
-              ),
-            ],
-          ),
-          Text(
-            _textBalanse,
-            style: TextStyle(
-              fontSize: 35,
-              fontWeight: FontWeight.w500,
-              color: chooseTextColor(
-                  ColorsPercentage[widget.indexList % ColorsPercentage.length],
-                  'wb'),
-            ),
-          ),
-          GestureDetector(
-            onTap: () {
-              changeProfitMod();
-              print("прибыль клац");
-            },
-            child: Text(
-              _textPribl,
-              style: TextStyle(
-                  fontSize: 16,
-                  color: _colorRedPribl,
-                  fontWeight: FontWeight.w500),
-            ),
-          )
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -720,7 +957,7 @@ class _walletBasKonkretikState extends State<walletBasKonkretik> {
                   color: _colorRedPribl,
                   fontWeight: FontWeight.w500),
             ),
-          )
+          ),
         ],
       ),
     );
