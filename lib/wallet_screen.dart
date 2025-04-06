@@ -8,7 +8,7 @@ import 'package:klient_prototype_1/models.dart';
 
 DateTime _lastCallTime = DateTime.now();
 
-List<Color> ColorsPercentage = [
+List<Color> colorsPercentage = [
   Color.fromARGB(255, 181, 82, 0),
   Color.fromARGB(255, 255, 147, 0),
   Color.fromARGB(255, 176, 235, 235),
@@ -53,8 +53,8 @@ List<Color> ColorsPercentage = [
 ];
 
 class WalletScreen extends StatefulWidget {
-  String idWallet;
-  WalletScreen({super.key, required this.idWallet});
+  final String idWallet;
+  const WalletScreen({super.key, required this.idWallet});
 
   @override
   State<WalletScreen> createState() => _WalletScreenState();
@@ -84,7 +84,7 @@ class _WalletScreenState extends State<WalletScreen> with RouteAware {
 
   @override
   void didPopNext() {
-     _lastCallTime = DateTime.now();
+    _lastCallTime = DateTime.now();
     loadData(); // Вызов функции для обновления данных
   }
 
@@ -322,7 +322,7 @@ class _WalletScreenState extends State<WalletScreen> with RouteAware {
                       ],
                     ),
                   ),
-                  walletBasKonkretik(
+                  WalletBasKonkretik(
                     importDate: _exportWalletKonkretik!,
                     indexList: 0,
                     key: Key(walletKonkretik.toString()),
@@ -345,7 +345,6 @@ class _WalletScreenState extends State<WalletScreen> with RouteAware {
                       onTap: () {
                         setState(() {
                           // Обновляем индекс расширенного контейнера
-                          print('что-то происходит');
                           _expandedIndex = _expandedIndex == i ? -1 : i;
                         });
                       },
@@ -427,7 +426,7 @@ List<ChartData> generateData(List<ChartData> data) {
     return ChartData(
         label: data[index].label,
         value: data[index].value,
-        color: ColorsPercentage[index % ColorsPercentage.length]);
+        color: colorsPercentage[index % colorsPercentage.length]);
   });
 }
 
@@ -656,10 +655,10 @@ class _PercentageBasState extends State<PercentageBas> {
     // Обработчик цвета
     if (widget.importDate.profitAllTimeRub < 0) {
       _colorRedPribl = chooseTextColor(
-          ColorsPercentage[widget.indexList % ColorsPercentage.length], 'red');
+          colorsPercentage[widget.indexList % colorsPercentage.length], 'red');
     } else {
       _colorRedPribl = chooseTextColor(
-          ColorsPercentage[widget.indexList % ColorsPercentage.length],
+          colorsPercentage[widget.indexList % colorsPercentage.length],
           'green');
     }
   }
@@ -714,7 +713,7 @@ class _PercentageBasState extends State<PercentageBas> {
         padding: const EdgeInsets.only(left: 15, top: 5, bottom: 14, right: 15),
         height: widget.isExpanded ? 170 : 120,
         decoration: BoxDecoration(
-          color: ColorsPercentage[widget.indexList % ColorsPercentage.length],
+          color: colorsPercentage[widget.indexList % colorsPercentage.length],
           borderRadius: BorderRadius.circular(25),
         ),
         child: Column(
@@ -733,8 +732,8 @@ class _PercentageBasState extends State<PercentageBas> {
                         fontSize: 19,
                         fontWeight: FontWeight.w500,
                         color: chooseTextColor(
-                            ColorsPercentage[
-                                widget.indexList % ColorsPercentage.length],
+                            colorsPercentage[
+                                widget.indexList % colorsPercentage.length],
                             'wb'),
                       ),
                     ),
@@ -744,8 +743,8 @@ class _PercentageBasState extends State<PercentageBas> {
                         fontSize: 19,
                         fontWeight: FontWeight.w500,
                         color: chooseTextColor(
-                            ColorsPercentage[
-                                widget.indexList % ColorsPercentage.length],
+                            colorsPercentage[
+                                widget.indexList % colorsPercentage.length],
                             'wb'),
                       ),
                     ),
@@ -757,15 +756,14 @@ class _PercentageBasState extends State<PercentageBas> {
                     fontSize: 35,
                     fontWeight: FontWeight.w500,
                     color: chooseTextColor(
-                        ColorsPercentage[
-                            widget.indexList % ColorsPercentage.length],
+                        colorsPercentage[
+                            widget.indexList % colorsPercentage.length],
                         'wb'),
                   ),
                 ),
                 GestureDetector(
                   onTap: () {
                     changeProfitMod();
-                    print("прибыль клац");
                   },
                   child: Text(
                     _textPribl,
@@ -832,17 +830,17 @@ class _PercentageBasState extends State<PercentageBas> {
   }
 }
 
-class walletBasKonkretik extends StatefulWidget {
+class WalletBasKonkretik extends StatefulWidget {
   final forWidgetWalletBas importDate;
   final int indexList;
-  const walletBasKonkretik(
+  const WalletBasKonkretik(
       {super.key, required this.importDate, required this.indexList});
 
   @override
-  State<walletBasKonkretik> createState() => _walletBasKonkretikState();
+  State<WalletBasKonkretik> createState() => _WalletBasKonkretikState();
 }
 
-class _walletBasKonkretikState extends State<walletBasKonkretik> {
+class _WalletBasKonkretikState extends State<WalletBasKonkretik> {
   int _profitMode = 1;
   String _textBalanse = "nil";
   String _textPribl = "nil";
@@ -860,7 +858,6 @@ class _walletBasKonkretikState extends State<walletBasKonkretik> {
       symbol: '₽',
       decimalDigits: 2,
     ).format(widget.importDate.balanse);
-    print(widget.importDate.balanse);
 
     NumberFormat percentFormat = NumberFormat.percentPattern('ru_RU');
     String formatPAR = NumberFormat.currency(
@@ -945,7 +942,6 @@ class _walletBasKonkretikState extends State<walletBasKonkretik> {
           GestureDetector(
             onTap: () {
               changeProfitMod();
-              print("прибыль клац");
             },
             child: Text(
               _textPribl,

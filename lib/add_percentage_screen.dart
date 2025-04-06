@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:klient_prototype_1/api_service.dart';
 
 class AddPercentageScreen extends StatefulWidget {
-  double walletSize;
-  int idWallet;
-  AddPercentageScreen(
+  final double walletSize;
+  final int idWallet;
+  const AddPercentageScreen(
       {super.key, required this.walletSize, required this.idWallet});
 
   @override

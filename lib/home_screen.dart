@@ -33,7 +33,6 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
 
   @override
   void didPopNext() {
-    print('Вызов произошел!');
     _lastCallTime = DateTime.now();
     loadData(); // Вызов функции для обновления данных
   }
@@ -180,14 +179,14 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                     ),
                   ),
                   for (var i = 0; i < _exportWallets.length; i++)
-                    walletBas(
+                    WalletBas(
                       importDate: _exportWallets[i],
                       key: Key(_exportWallets[i].name),
                     ),
                   for (var i = 0;
                       i < _exportGlobalOutsidePercentages.length;
                       i++)
-                    walletBas(
+                    WalletBas(
                       importDate: _exportGlobalOutsidePercentages[i],
                       key: Key(_exportGlobalOutsidePercentages[i].name),
                     ),
@@ -215,15 +214,15 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
   }
 }
 
-class walletBas extends StatefulWidget {
+class WalletBas extends StatefulWidget {
   final forWidgetWalletBas importDate; // Принимаем объект Wallet как параметр
-  const walletBas({super.key, required this.importDate});
+  const WalletBas({super.key, required this.importDate});
 
   @override
-  State<walletBas> createState() => _walletBasState();
+  State<WalletBas> createState() => _WalletBasState();
 }
 
-class _walletBasState extends State<walletBas> {
+class _WalletBasState extends State<WalletBas> {
   int _profitMode = 1;
 
   String _textNumberWallet = "nil";
@@ -366,7 +365,6 @@ class _walletBasState extends State<walletBas> {
             GestureDetector(
               onTap: () {
                 changeProfitMod();
-                print("прибыль клац");
               },
               child: Text(
                 _textPribl,
