@@ -84,7 +84,7 @@ class _WalletScreenState extends State<WalletScreen> with RouteAware {
 
   @override
   void didPopNext() {
-    print('Я родился!');
+     _lastCallTime = DateTime.now();
     loadData(); // Вызов функции для обновления данных
   }
 
@@ -847,7 +847,6 @@ class _walletBasKonkretikState extends State<walletBasKonkretik> {
   String _textBalanse = "nil";
   String _textPribl = "nil";
   Color _colorRedPribl = const Color.fromARGB(255, 163, 58, 56);
-  String _textPercentage = "";
 
   @override
   void initState() {
@@ -872,8 +871,6 @@ class _walletBasKonkretikState extends State<walletBasKonkretik> {
     String formatPAP =
         percentFormat.format(widget.importDate.profitAllTimePerc / 100);
     _textPribl = '$formatPAR | $formatPAP за все время';
-
-    _textPercentage = widget.importDate.percentageName;
 
     // Обработчик цвета
     if (widget.importDate.profitAllTimeRub < 0) {

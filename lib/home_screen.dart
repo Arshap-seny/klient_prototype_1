@@ -34,6 +34,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
   @override
   void didPopNext() {
     print('Вызов произошел!');
+    _lastCallTime = DateTime.now();
     loadData(); // Вызов функции для обновления данных
   }
 
@@ -224,10 +225,6 @@ class walletBas extends StatefulWidget {
 
 class _walletBasState extends State<walletBas> {
   int _profitMode = 1;
-
-  final String _textProfitMonth = "nil";
-  final String _textProfitYear = "nil";
-  final String _textProfitAllTime = "nil";
 
   String _textNumberWallet = "nil";
   String _textBalanse = "nil";

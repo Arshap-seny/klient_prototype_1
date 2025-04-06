@@ -40,12 +40,12 @@ class _AuthScreenState extends State<AuthScreen> {
     return Scaffold(
       body: Center(
         child: Container(
-          padding: EdgeInsets.only(left: 50, right: 50, top: 80, bottom: 180),
+          padding: EdgeInsets.only(left: 25, right: 25, top: 80, bottom: 150),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(70),
             color: const Color.fromARGB(255, 205, 225, 241),
           ),
-          margin: EdgeInsets.only(left: 50, right: 50, top: 50, bottom: 50),
+          margin: EdgeInsets.only(left: 25, right: 25, top: 25, bottom: 25),
           child: Form(
             key: _formKey,
             child: Column(
@@ -95,6 +95,9 @@ class _AuthScreenState extends State<AuthScreen> {
                     }
                     return null;
                   },
+                ),
+                SizedBox(
+                  height: 30,
                 ),
                 ElevatedButton(
                   onPressed: () async {

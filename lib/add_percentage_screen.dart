@@ -32,12 +32,12 @@ class _AddPercentageScreenState extends State<AddPercentageScreen> {
       ),
       body: Center(
         child: Container(
-          padding: EdgeInsets.only(left: 50, right: 50, top: 80, bottom: 180),
+          padding: EdgeInsets.only(left: 25, right: 25, top: 80, bottom: 180),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(70),
             color: const Color.fromARGB(255, 205, 225, 241),
           ),
-          margin: EdgeInsets.only(left: 50, right: 50, top: 50, bottom: 50),
+          margin: EdgeInsets.only(left: 25, right: 25, top: 25, bottom: 25),
           child: Form(
             key: _formKey,
             child: Column(
@@ -129,7 +129,7 @@ class _AddPercentageScreenState extends State<AddPercentageScreen> {
                 ),
                 ElevatedButton(
                   onPressed: () async {
-                    final isValid = _formKey.currentState!.validate();
+                    _formKey.currentState!.validate();
                     PercentageCreate(
                         widget.idWallet,
                         namePercentageController.text,
