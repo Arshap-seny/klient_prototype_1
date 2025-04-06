@@ -16,8 +16,8 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> with RouteAware {
   bool _isLoading = true; // Состояние загрузки
-  List<forWidgetWalletBas> _exportWallets = [];
-  List<forWidgetWalletBas> _exportGlobalOutsidePercentages = [];
+  List<ForWidgetWalletBas> _exportWallets = [];
+  List<ForWidgetWalletBas> _exportGlobalOutsidePercentages = [];
 
   @override
   void initState() {
@@ -49,7 +49,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
       if (globalWallets != null) {
         for (var zn in globalWallets!) {
           _exportWallets.add(
-            forWidgetWalletBas(
+            ForWidgetWalletBas(
               name: zn.id.toString(),
               percentageName: "",
               balanse: zn.size,
@@ -66,7 +66,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
       if (globalOutsidePercentages != null) {
         for (var zn in globalOutsidePercentages!) {
           _exportGlobalOutsidePercentages.add(
-            forWidgetWalletBas(
+            ForWidgetWalletBas(
               name: zn.idWallet.toString(),
               percentageName: zn.percentageName,
               balanse: zn.sizePercentage,
@@ -215,7 +215,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
 }
 
 class WalletBas extends StatefulWidget {
-  final forWidgetWalletBas importDate; // Принимаем объект Wallet как параметр
+  final ForWidgetWalletBas importDate; // Принимаем объект Wallet как параметр
   const WalletBas({super.key, required this.importDate});
 
   @override

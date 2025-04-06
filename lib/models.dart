@@ -95,7 +95,7 @@ class OutsidePercentage {
   }
 }
 
-class percentageimport {
+class Percentageimport {
   final String percentageName;
   final double sizePercentageRub;
   final double sizePercentagePerc;
@@ -105,7 +105,7 @@ class percentageimport {
   final double profitYearPerc;
   final double profitAllTimeRub;
   final double profitAllTimePerc;
-  percentageimport({
+  Percentageimport({
     required this.percentageName,
     required this.sizePercentageRub,
     required this.sizePercentagePerc,
@@ -116,8 +116,8 @@ class percentageimport {
     required this.profitAllTimeRub,
     required this.profitAllTimePerc,
   });
-  factory percentageimport.fromJson(Map<String, dynamic> json) {
-    return percentageimport(
+  factory Percentageimport.fromJson(Map<String, dynamic> json) {
+    return Percentageimport(
       percentageName: json['percentagename'],
       sizePercentageRub: json['sizepercentagerub'] is int
           ? (json['sizepercentagerub'] as int).toDouble()
@@ -147,7 +147,7 @@ class percentageimport {
   }
 }
 
-class forWidgetWalletBas {
+class ForWidgetWalletBas {
   final String name;
   final String percentageName;
   final double balanse;
@@ -157,7 +157,7 @@ class forWidgetWalletBas {
   final double profitYearPerc;
   final double profitAllTimeRub;
   final double profitAllTimePerc;
-  forWidgetWalletBas({
+  ForWidgetWalletBas({
     required this.name,
     required this.percentageName,
     required this.balanse,

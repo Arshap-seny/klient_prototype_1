@@ -65,10 +65,10 @@ class _WalletScreenState extends State<WalletScreen> with RouteAware {
   final _formKey = GlobalKey<FormState>();
   final _controller = TextEditingController();
   bool _isLoading = true; // Состояние загрузки
-  List<forWidgetWalletBas> _exportWallets = [];
+  List<ForWidgetWalletBas> _exportWallets = [];
   List<ChartData> data = [];
   bool _isChecked = false;
-  forWidgetWalletBas? _exportWalletKonkretik;
+  ForWidgetWalletBas? _exportWalletKonkretik;
 
   @override
   void initState() {
@@ -177,7 +177,7 @@ class _WalletScreenState extends State<WalletScreen> with RouteAware {
       if (globalWallet != null) {
         for (var zn in globalWallet!) {
           _exportWallets.add(
-            forWidgetWalletBas(
+            ForWidgetWalletBas(
               name: zn.percentageName,
               percentageName: '${zn.sizePercentagePerc}%',
               balanse: zn.sizePercentageRub,
@@ -194,7 +194,7 @@ class _WalletScreenState extends State<WalletScreen> with RouteAware {
         }
       }
       if (walletKonkretik != null) {
-        _exportWalletKonkretik = forWidgetWalletBas(
+        _exportWalletKonkretik = ForWidgetWalletBas(
             name: walletKonkretik!.id.toString(),
             percentageName: '',
             balanse: walletKonkretik!.size,
@@ -432,7 +432,7 @@ List<ChartData> generateData(List<ChartData> data) {
 
 class PercentageBas extends StatefulWidget {
   final int idWallet;
-  final forWidgetWalletBas importDate; // Принимаем объект Wallet как параметр
+  final ForWidgetWalletBas importDate; // Принимаем объект Wallet как параметр
   final double walletSize;
   final int index;
   final bool isExpanded;
@@ -831,7 +831,7 @@ class _PercentageBasState extends State<PercentageBas> {
 }
 
 class WalletBasKonkretik extends StatefulWidget {
-  final forWidgetWalletBas importDate;
+  final ForWidgetWalletBas importDate;
   final int indexList;
   const WalletBasKonkretik(
       {super.key, required this.importDate, required this.indexList});

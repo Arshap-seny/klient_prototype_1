@@ -6,7 +6,7 @@ import 'package:crypto/crypto.dart';
 import 'package:klient_prototype_1/models.dart';
 
 List<Wallet>? globalWallets;
-List<percentageimport>? globalWallet;
+List<Percentageimport>? globalWallet;
 List<OutsidePercentage>? globalOutsidePercentages;
 Wallet? walletKonkretik;
 
@@ -169,7 +169,7 @@ Future<bool> getWallet(int idWallet) async {
   final jsonData = jsonDecode(response.body);
   if (jsonData != null && jsonData['precentage'] != null) {
     globalWallet = jsonData['precentage']
-        .map<percentageimport>((json) => percentageimport.fromJson(json))
+        .map<Percentageimport>((json) => Percentageimport.fromJson(json))
         .toList();
   } else {
     globalWallet = [];
