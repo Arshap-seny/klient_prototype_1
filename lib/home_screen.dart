@@ -110,7 +110,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
         ],
       ),
       drawer: Drawer(
-        backgroundColor: Colors.lightBlueAccent,
+        backgroundColor: const Color.fromARGB(255, 215, 208, 255),
         child: Container(
           padding: EdgeInsets.only(top: 80),
           child: Column(
@@ -128,11 +128,18 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                 },
               ),
               ListTile(
-                leading: Icon(Icons.settings),
-                title: Text("S E T T I N G S"),
+                leading: Icon(
+                  Icons.delete,
+                  color: Colors.red,
+                ),
+                title: Text(
+                  "Удалить",
+                  style: TextStyle(
+                    color: Colors.red,
+                  ),
+                ),
                 onTap: () {
-                  Navigator.pop(context);
-                  Navigator.pushNamed(context, '/settings');
+
                 },
               )
             ],
