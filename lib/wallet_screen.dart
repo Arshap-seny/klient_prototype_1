@@ -324,7 +324,6 @@ class _WalletScreenState extends State<WalletScreen> with RouteAware {
                   ),
                   WalletBasKonkretik(
                     importDate: _exportWalletKonkretik!,
-                    indexList: 0,
                     key: Key(walletKonkretik.toString()),
                   ),
                   Container(
@@ -832,9 +831,8 @@ class _PercentageBasState extends State<PercentageBas> {
 
 class WalletBasKonkretik extends StatefulWidget {
   final ForWidgetWalletBas importDate;
-  final int indexList;
   const WalletBasKonkretik(
-      {super.key, required this.importDate, required this.indexList});
+      {super.key, required this.importDate});
 
   @override
   State<WalletBasKonkretik> createState() => _WalletBasKonkretikState();

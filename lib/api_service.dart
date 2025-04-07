@@ -16,7 +16,7 @@ ssl_pinning_hash - hash
 jwt_token - jwt токен
 login - 1-вошел 0-невошел
 */
-String serverIp = 'https://localhost:8443/';
+String serverIp = 'https://192.168.0.11:8443/'; //flutter build apk
 void funcInit() {
   //15:03:1E:96:F5:56:2B:ED:8B:C7:D2:20:29:6F:B1:05:CF:81:B6:56:1E:E8:AA:CE:11:69:84:9D:82:8B:1B:EF
   storage.write(
@@ -67,10 +67,8 @@ Future<bool> authUser(String username, String password) async {
     final token = jsonDecode(response.body)['token'];
     await storage.write(key: 'jwt_token', value: token);
     await storage.write(key: 'login', value: '1');
-    print('Токен получен и сохранен');
     return true;
   } else {
-    print('Ошибка при получении токена');
     final err = response.body;
     print('ошибка: $err');
     return false;

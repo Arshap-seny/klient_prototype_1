@@ -324,9 +324,6 @@ class _WalletBasState extends State<WalletBas> {
               builder: (context) =>
                   WalletScreen(idWallet: widget.importDate.name)),
         );
-        //WidgetsBinding.instance.addPostFrameCallback((_) {
-        //  HomeScreenKey.currentState?.loadData();
-        //});
       },
       child: Container(
         margin: const EdgeInsets.only(left: 15, right: 15, top: 10, bottom: 10),
