@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:klient_prototype_1/api_service.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
@@ -10,8 +11,10 @@ class AuthScreen extends StatefulWidget {
 
 class _AuthScreenState extends State<AuthScreen> {
   final _formKey = GlobalKey<FormState>();
+  final _dialogFormKey = GlobalKey<FormState>();
   final nameUserController = TextEditingController();
   final passwordController = TextEditingController();
+  final _controller = TextEditingController();
 
   @override
   void initState() {
@@ -35,6 +38,73 @@ class _AuthScreenState extends State<AuthScreen> {
     super.dispose();
   }
 
+  void _showDialogRec() {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (dialogContext, dialogSetState) {
+            return AlertDialog(
+              title: Text('Введите новый IP'),
+              content: SizedBox(
+                height: 100,
+                child: Column(
+                  children: [
+                    Form(
+                      key: _dialogFormKey,
+                      child: TextFormField(
+                        controller: _controller,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'заполните поле';
+                          }
+                          final RegExp regex = RegExp(
+                              r'^((25[0-5]|2[0-4]\d|1\d{2}|[1-9]?\d)\.){3}(25[0-5]|2[0-4]\d|1\d{2}|[1-9]?\d)$');
+                          if (!regex.hasMatch(value)) {
+                            return 'только цифры и дробная точка!';
+                          }
+                          if (value.length > 60) {
+                            return 'Текст не должен превышать 60 символов.';
+                          }
+                          return null;
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                  child: Text('Отмена'),
+                ),
+                TextButton(
+                  onPressed: () async {
+                    if (_dialogFormKey.currentState!.validate()) {
+                      // Данные валидны и чекбокс выбран
+                      final storage = FlutterSecureStorage();
+                      // Ждем завершения записи
+                      String? ip_adr = _controller.text;
+                      await storage.write(
+                          key: 'ip', value: "https://$ip_adr:8443/");
+                      // Читаем значение после записи
+
+                      // Закрываем экран после всех операций
+                      Navigator.of(context).pop();
+                    }
+                  },
+                  child: Text('ОК'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -52,6 +122,12 @@ class _AuthScreenState extends State<AuthScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
+                ElevatedButton(
+                  onPressed: () {
+                    _showDialogRec();
+                  },
+                  child: Text("сменить ip"),
+                ),
                 TextFormField(
                   controller: nameUserController,
                   decoration: const InputDecoration(

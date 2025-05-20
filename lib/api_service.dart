@@ -15,14 +15,16 @@ var storage = FlutterSecureStorage();
 ssl_pinning_hash - hash
 jwt_token - jwt токен
 login - 1-вошел 0-невошел
+ip - ip
 */
-String serverIp = 'https://192.168.0.11:8443/'; //flutter build apk
+//String serverIp = 'https://localhost:8443/'; //flutter build apk
 void funcInit() {
   //15:03:1E:96:F5:56:2B:ED:8B:C7:D2:20:29:6F:B1:05:CF:81:B6:56:1E:E8:AA:CE:11:69:84:9D:82:8B:1B:EF
   storage.write(
       key: 'ssl_pinning_hash',
       value:
           '15:03:1E:96:F5:56:2B:ED:8B:C7:D2:20:29:6F:B1:05:CF:81:B6:56:1E:E8:AA:CE:11:69:84:9D:82:8B:1B:EF');
+  storage.write(key: 'login', value: '0');
 }
 
 //создание безопасного клиента, который сравнивает хэши сертификатов
@@ -51,6 +53,7 @@ Future<HttpClient> _createSecureHttpClient() async {
 
 //запрос на авторизацию пользователя(получение токена для идентификации)
 Future<bool> authUser(String username, String password) async {
+  final serverIp = await storage.read(key: 'ip');
   final url = Uri.parse('${serverIp}users/authorization');
   final httpClient = await _createSecureHttpClient();
   final client = IOClient(httpClient);
@@ -77,6 +80,7 @@ Future<bool> authUser(String username, String password) async {
 
 //запрос на создание пользователя
 Future<String> registerUser(String username, String password) async {
+  final serverIp = await storage.read(key: 'ip');
   final url = Uri.parse('${serverIp}users/create');
   final httpClient = await _createSecureHttpClient();
   final client = IOClient(httpClient);
@@ -103,7 +107,7 @@ Future<String> registerUser(String username, String password) async {
 Future<bool> getWallets() async {
   globalWallets = [];
   globalOutsidePercentages = [];
-
+  final serverIp = await storage.read(key: 'ip');
   final url = Uri.parse('${serverIp}wallets');
   final httpClient = await _createSecureHttpClient();
   final client = IOClient(httpClient);
@@ -145,6 +149,7 @@ Future<bool> getWallets() async {
 
 Future<bool> getWallet(int idWallet) async {
   globalWallet = [];
+  final serverIp = await storage.read(key: 'ip');
   final url = Uri.parse('${serverIp}wallet');
   final httpClient = await _createSecureHttpClient();
   final client = IOClient(httpClient);
@@ -181,6 +186,7 @@ Future<bool> getWallet(int idWallet) async {
 }
 
 Future<int> walletCreate(String name, double size) async {
+  final serverIp = await storage.read(key: 'ip');
   final url = Uri.parse('${serverIp}wallet/create');
   final httpClient = await _createSecureHttpClient();
   final client = IOClient(httpClient);
@@ -205,6 +211,7 @@ Future<int> walletCreate(String name, double size) async {
 }
 
 Future<void> walletRecalculation(int id, double size) async {
+  final serverIp = await storage.read(key: 'ip');
   final url = Uri.parse('${serverIp}wallet/recalculation');
   final httpClient = await _createSecureHttpClient();
   final client = IOClient(httpClient);
@@ -226,6 +233,7 @@ Future<void> walletRecalculation(int id, double size) async {
 }
 
 Future<void> walletDelete(int walletId) async {
+  final serverIp = await storage.read(key: 'ip');
   final url = Uri.parse('${serverIp}wallet');
   final httpClient = await _createSecureHttpClient();
   final client = IOClient(httpClient);
@@ -241,6 +249,7 @@ Future<void> walletDelete(int walletId) async {
 
 Future<void> PrecentageDelete(
     int walletId, String name, double newsizewalletrub) async {
+  final serverIp = await storage.read(key: 'ip');
   final url = Uri.parse('${serverIp}wallet/percentage');
   final httpClient = await _createSecureHttpClient();
   final client = IOClient(httpClient);
@@ -260,6 +269,7 @@ Future<void> PrecentageDelete(
 
 Future<void> PrecentageChange(
     int walletId, String name, double newsizewalletrub, double change) async {
+  final serverIp = await storage.read(key: 'ip');
   final url = Uri.parse('${serverIp}wallet/percentage/change');
   final httpClient = await _createSecureHttpClient();
   final client = IOClient(httpClient);
@@ -280,6 +290,7 @@ Future<void> PrecentageChange(
 
 Future<void> PercentageCreate(int idWallet, String namePercentage,
     double sizeRub, double newSizeWalletRub) async {
+  final serverIp = await storage.read(key: 'ip');
   final url = Uri.parse('${serverIp}wallet/percentage/create');
   final httpClient = await _createSecureHttpClient();
   final client = IOClient(httpClient);

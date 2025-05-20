@@ -24,7 +24,7 @@ class _AddPercentageScreenState extends State<AddPercentageScreen> {
       appBar: AppBar(
         centerTitle: true,
         title: Text(
-          "СОЗДАНИЕ СЧЕТА",
+          "СОЗДАНИЕ ДОЛИ",
           style: TextStyle(color: Colors.white),
         ),
         backgroundColor: const Color.fromARGB(255, 151, 154, 219),
@@ -50,7 +50,7 @@ class _AddPercentageScreenState extends State<AddPercentageScreen> {
                     filled: true,
                     fillColor: Colors.white,
                     border: OutlineInputBorder(),
-                    hintText: 'Введите имя первой доли',
+                    hintText: 'Введите имя доли',
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {

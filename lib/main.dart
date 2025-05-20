@@ -8,8 +8,8 @@ void main() {
   runApp(const MyApp());
 }
 
-final RouteObserver<ModalRoute<void>> routeObserver = RouteObserver<ModalRoute<void>>();
-
+final RouteObserver<ModalRoute<void>> routeObserver =
+    RouteObserver<ModalRoute<void>>();
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
@@ -17,8 +17,8 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     //FuncInit();
-    //return Wt1();
     funcInit();
+    //return Wt1();
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       //home: WalletScreen(),
